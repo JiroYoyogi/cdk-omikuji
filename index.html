@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日のおみくじ</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #2f2926;
+      --muted: #716965;
+      --paper: #fffdf8;
+      --wash: #f7f0e5;
+      --line: #dfd2bf;
+      --vermilion: #b53a2d;
+      --vermilion-dark: #8e281f;
+      --gold: #b98936;
+      --success: #236b43;
+      --error: #a12b25;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgb(181 58 45 / 9%), transparent 28rem),
+        linear-gradient(135deg, var(--paper), var(--wash));
+      font-family: "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+    }
+
+    main {
+      width: min(960px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 72px;
+    }
+
+    header {
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--vermilion);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      letter-spacing: 0.12em;
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      font-size: 1.25rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgb(255 253 248 / 88%);
+      box-shadow: 0 14px 38px rgb(73 51 35 / 8%);
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    form + form {
+      margin-top: 30px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      outline: 3px solid rgb(185 137 54 / 18%);
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--vermilion);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--vermilion-dark);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .secondary {
+      color: var(--ink);
+      background: var(--wash);
+    }
+
+    .secondary:hover:not(:disabled) {
+      background: #ecdfca;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .status {
+      min-height: 24px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .session {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--wash);
+    }
+
+    .session button {
+      margin: 0;
+    }
+
+    .fortune-area {
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .fortune-area button {
+      min-width: 210px;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+    }
+
+    .fortune {
+      min-height: 120px;
+      margin-top: 26px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background:
+        linear-gradient(rgb(255 255 255 / 84%), rgb(255 255 255 / 84%)),
+        repeating-linear-gradient(45deg, var(--wash) 0 8px, var(--paper) 8px 16px);
+    }
+
+    .fortune strong {
+      display: block;
+      color: var(--vermilion);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      font-size: clamp(2.5rem, 9vw, 5rem);
+      letter-spacing: 0.12em;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      main {
+        padding-top: 32px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: auto;
+      }
+
+      .card {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>今日のおみくじ</h1>
+      <p>Cognitoでログインして、今日の運勢を占いましょう。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="signup-heading">
+        <h2 id="signup-heading">はじめての方</h2>
+
+        <form id="signup-form">
+          <label>
+            メールアドレス
+            <input id="signup-email" type="email" autocomplete="email" required>
+          </label>
+
+          <label>
+            パスワード
+            <input
+              id="signup-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            >
+          </label>
+          <p class="hint">Cognitoに設定されたパスワードポリシーを満たす必要があります。</p>
+
+          <button type="submit">サインアップ</button>
+        </form>
+
+        <form id="confirm-form">
+          <h2>メールアドレスの確認</h2>
+
+          <label>
+            メールアドレス
+            <input id="confirm-email" type="email" autocomplete="email" required>
+          </label>
+
+          <label>
+            確認コード
+            <input
+              id="confirmation-code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              required
+            >
+          </label>
+
+          <button type="submit">確認する</button>
+        </form>
+
+        <p id="signup-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="signin-heading">
+        <h2 id="signin-heading">サインイン</h2>
+
+        <form id="signin-form">
+          <label>
+            メールアドレス
+            <input id="signin-email" type="email" autocomplete="username" required>
+          </label>
+
+          <label>
+            パスワード
+            <input
+              id="signin-password"
+              type="password"
+              autocomplete="current-password"
+              required
+            >
+          </label>
+
+          <button type="submit">サインイン</button>
+        </form>
+
+        <p id="signin-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card full-width">
+        <div id="session-panel" class="session">
+          <span id="session-message">サインインすると、おみくじを引けます。</span>
+          <button id="signout-button" class="secondary hidden" type="button">
+            サインアウト
+          </button>
+        </div>
+
+        <div class="fortune-area">
+          <button id="draw-button" type="button" disabled>御神籤を引く</button>
+
+          <div id="fortune-result" class="fortune" aria-live="polite">
+            <p>結果はここに表示されます。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/amazon-cognito-identity-js@6.3.20/dist/amazon-cognito-identity.min.js"></script>
+  <script>
+    const CONFIG = Object.freeze({
+      userPoolId: 'ap-northeast-1_zzNmyMd6a',
+      userPoolClientId: '43s2gbffkichv8pd4525nmes6f',
+      // apiUrl: 'https://b3lmwrfnca.execute-api.ap-northeast-1.amazonaws.com/dev/messages',
+      apiUrl: 'https://d1e0qkdxq9hgsr.cloudfront.net/api/messages',
+    });
+
+    const {
+      AuthenticationDetails,
+      CognitoUser,
+      CognitoUserAttribute,
+      CognitoUserPool,
+    } = AmazonCognitoIdentity;
+
+    const userPool = new CognitoUserPool({
+      UserPoolId: CONFIG.userPoolId,
+      ClientId: CONFIG.userPoolClientId,
+    });
+
+    const signupForm = document.querySelector('#signup-form');
+    const confirmForm = document.querySelector('#confirm-form');
+    const signinForm = document.querySelector('#signin-form');
+    const signupStatus = document.querySelector('#signup-status');
+    const signinStatus = document.querySelector('#signin-status');
+    const sessionMessage = document.querySelector('#session-message');
+    const signoutButton = document.querySelector('#signout-button');
+    const drawButton = document.querySelector('#draw-button');
+    const fortuneResult = document.querySelector('#fortune-result');
+
+    let signedInUser = null;
+
+    function showStatus(element, message, type = '') {
+      element.textContent = message;
+      element.className = `status ${type}`.trim();
+    }
+
+    function getCognitoUser(email) {
+      return new CognitoUser({
+        Username: email,
+        Pool: userPool,
+      });
+    }
+
+    function setSignedInState(user) {
+      signedInUser = user;
+      const isSignedIn = Boolean(user);
+
+      drawButton.disabled = !isSignedIn;
+      signoutButton.classList.toggle('hidden', !isSignedIn);
+      sessionMessage.textContent = isSignedIn
+        ? `${user.getUsername()} でサインインしています。`
+        : 'サインインすると、おみくじを引けます。';
+    }
+
+    function showFortune(fortune) {
+      const wrapper = document.createElement('div');
+      const label = document.createElement('p');
+      const value = document.createElement('strong');
+
+      label.textContent = '本日の運勢';
+      value.textContent = fortune;
+      wrapper.append(label, value);
+      fortuneResult.replaceChildren(wrapper);
+    }
+
+    function showFortuneMessage(message) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = message;
+      fortuneResult.replaceChildren(paragraph);
+    }
+
+    function getSession(user) {
+      return new Promise((resolve, reject) => {
+        user.getSession((error, session) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+
+          if (!session?.isValid()) {
+            reject(new Error('セッションの有効期限が切れています。'));
+            return;
+          }
+
+          resolve(session);
+        });
+      });
+    }
+
+    signupForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const email = document.querySelector('#signup-email').value.trim();
+      const password = document.querySelector('#signup-password').value;
+      const attributes = [
+        new CognitoUserAttribute({
+          Name: 'email',
+          Value: email,
+        }),
+      ];
+
+      showStatus(signupStatus, 'アカウントを作成しています...');
+
+      userPool.signUp(email, password, attributes, null, (error) => {
+        if (error) {
+          showStatus(signupStatus, error.message, 'error');
+          return;
+        }
+
+        document.querySelector('#confirm-email').value = email;
+        document.querySelector('#signin-email').value = email;
+        signupForm.reset();
+        showStatus(
+          signupStatus,
+          '確認コードをメールで送信しました。下のフォームへ入力してください。',
+          'success',
+        );
+        document.querySelector('#confirmation-code').focus();
+      });
+    });
+
+    confirmForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const email = document.querySelector('#confirm-email').value.trim();
+      const code = document.querySelector('#confirmation-code').value.trim();
+
+      showStatus(signupStatus, '確認コードを検証しています...');
+
+      getCognitoUser(email).confirmRegistration(code, true, (error) => {
+        if (error) {
+          showStatus(signupStatus, error.message, 'error');
+          return;
+        }
+
+        confirmForm.reset();
+        document.querySelector('#signin-email').value = email;
+        showStatus(
+          signupStatus,
+          'メールアドレスを確認しました。サインインしてください。',
+          'success',
+        );
+        document.querySelector('#signin-password').focus();
+      });
+    });
+
+    signinForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const email = document.querySelector('#signin-email').value.trim();
+      const password = document.querySelector('#signin-password').value;
+      const user = getCognitoUser(email);
+      const authenticationDetails = new AuthenticationDetails({
+        Username: email,
+        Password: password,
+      });
+
+      showStatus(signinStatus, 'サインインしています...');
+
+      user.authenticateUser(authenticationDetails, {
+        onSuccess() {
+          signinForm.reset();
+          setSignedInState(user);
+          showStatus(signinStatus, 'サインインしました。', 'success');
+        },
+        onFailure(error) {
+          setSignedInState(null);
+          showStatus(signinStatus, error.message, 'error');
+        },
+        newPasswordRequired() {
+          showStatus(
+            signinStatus,
+            '新しいパスワードの設定が必要です。管理者へお問い合わせください。',
+            'error',
+          );
+        },
+      });
+    });
+
+    signoutButton.addEventListener('click', () => {
+      signedInUser?.signOut();
+      setSignedInState(null);
+      showStatus(signinStatus, 'サインアウトしました。', 'success');
+      showFortuneMessage('結果はここに表示されます。');
+    });
+
+    drawButton.addEventListener('click', async () => {
+      if (!signedInUser) {
+        showStatus(signinStatus, '先にサインインしてください。', 'error');
+        return;
+      }
+
+      drawButton.disabled = true;
+      showFortuneMessage('御神籤を引いています...');
+
+      try {
+        const session = await getSession(signedInUser);
+        const idToken = session.getIdToken().getJwtToken();
+        const response = await fetch(CONFIG.apiUrl, {
+          method: 'GET',
+          headers: {
+            Authorization: idToken,
+          },
+        });
+
+        const body = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          throw new Error(body?.message ?? `APIエラー: ${response.status}`);
+        }
+
+        showFortune(body.fortune);
+      } catch (error) {
+        showFortuneMessage(error.message);
+
+        if (
+          error.message.includes('期限') ||
+          error.message.includes('authenticated')
+        ) {
+          setSignedInState(null);
+        }
+      } finally {
+        drawButton.disabled = !signedInUser;
+      }
+    });
+
+    async function restoreSession() {
+      const currentUser = userPool.getCurrentUser();
+
+      if (!currentUser) {
+        setSignedInState(null);
+        return;
+      }
+
+      try {
+        await getSession(currentUser);
+        setSignedInState(currentUser);
+      } catch {
+        currentUser.signOut();
+        setSignedInState(null);
+      }
+    }
+
+    restoreSession();
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "cdk-todo-app",
+  "version": "0.1.0",
+  "imports": {
+    "#lib/*": "./lib/*.ts"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "jest",
+    "cdk": "cdk",
+    "deploy": "cdk deploy",
+    "sam:start": "cdk synth && sam local start-api -t cdk.out/CdkTodoAppStack.template.json --host 127.0.0.1 --port 3000"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.15.0",
+    "@swc/jest": "^0.2.39",
+    "@types/aws-lambda": "^8.10.162",
+    "@types/jest": "^30",
+    "@types/node": "^24.10.1",
+    "aws-cdk": "2.1132.1",
+    "jest": "^30",
+    "tsx": "^4.23.0",
+    "typescript": "~7.0.2"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.261.0",
+    "constructs": "^10.5.0",
+    "dotenv": "^17.4.2",
+    "random": "^5.4.1"
+  }
+}
